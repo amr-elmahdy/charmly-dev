@@ -2,7 +2,7 @@
 
 Answers to the questions people ask most when using icons and cards in a README.
 
-📋 Guides: [Icons](./ICONS-REFERENCE.md) · [Cards](./CARDS-REFERENCE.md) · [Full icon list](./ICONS-LIST.md)
+📋 Guides: [Icons](./ICONS.md) · [Cards](./CARDS.md) · [Full icon list](./ICONS-LIST.md)
 
 ---
 
@@ -76,7 +76,7 @@ If the image URL is wrong, the card still renders, just without the image. There
 
 ### Why does my card show an error about a parameter?
 
-The error names the parameter and lists the allowed values, such as `Invalid "size" parameter. Must be one of: s, m, l`. Check that spelling and case match the list in the [Cards guide](./CARDS-REFERENCE.md#-customize).
+The error names the parameter and lists the allowed values, such as `Invalid "size" parameter. Must be one of: s, m, l`. Check that spelling and case match the list in the [Cards guide](./CARDS.md#-customize).
 
 ### How do I show the line under the title?
 

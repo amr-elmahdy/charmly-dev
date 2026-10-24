@@ -17,7 +17,7 @@ https://charmly.read-me.workers.dev/card?title=My+Project&img=https://example.co
 **2.** Wrap it in a link so the card points to your project:
 
 ```markdown
-[![My Project](https://charmly.read-me.workers.dev/card?title=My+Project&img=https://example.com/cover.jpg)](https://github.com/you/my-project)
+[![My Project](https://charmly.read-me.workers.dev/card?title=My+Project&img=https://raw.githubusercontent.com/amr-elmahdy/amr-elmahdy/main/assets/charmly-500.jpg)](https://github.com/amr-elmahdy/charmly)
 ```
 
 **3.** Done. The card renders as an image.
@@ -84,7 +84,9 @@ Each widget is written as `type:value`:
 | `version` | `owner/repo` | Latest release tag, such as `v1.2.0` (live) |
 | `lan` | `owner/repo` | Primary language, with its icon when one exists (live) |
 
-Example: `tr=stars:amr-elmahdy/Charmly&bl=lan:amr-elmahdy/Charmly`
+Example: `tr=stars:amr-elmahdy/charmly&bl=lan:amr-elmahdy/charmly`
+
+
 
 ---
 
@@ -94,7 +96,7 @@ Each image below is a live card. Copy any URL into a README to use it.
 
 ### Real Projects
 
-[![Charmly](https://charmly.read-me.workers.dev/card?title=Charmly&desc=An+icon+API+for+READMEs+-+drop+a+URL%2C+get+an+icon.&img=https://raw.githubusercontent.com/amr-elmahdy/amr-elmahdy/refs/heads/main/assets/charmly-500.jpg&c=140035,100030&tc=B048D0&dc=D0C0D0&tl=true&im=smooth&tr=stars:amr-elmahdy/Charmly&br=version:amr-elmahdy/Charmly&bl=lan:amr-elmahdy/Charmly)](https://github.com/amr-elmahdy/Charmly)
+[![Charmly](https://charmly.read-me.workers.dev/card?title=Charmly&desc=An+icon+API+for+READMEs+-+drop+a+URL%2C+get+an+icon.&img=https://raw.githubusercontent.com/amr-elmahdy/amr-elmahdy/refs/heads/main/assets/charmly-500.jpg&c=140035,100030&tc=B048D0&dc=D0C0D0&tl=true&im=smooth&tr=stars:amr-elmahdy/charmly&br=version:amr-elmahdy/charmly&bl=lan:amr-elmahdy/charmly)](https://github.com/amr-elmahdy/charmly)
 
 [![The Last Lantern](https://charmly.read-me.workers.dev/card?title=The+Last+Lantern&desc=You+have+20+seconds+of+light.+Make+them+count.&img=https://raw.githubusercontent.com/amr-elmahdy/amr-elmahdy/refs/heads/main/assets/the-last-lantern-500.jpg&c=0a0a0f,2a1a0a&tc=fef3c7&dc=a1a1aa&tl=true&tr=state:release&bl=badges:Horror,Exploration,GMTK+2026)](https://github.com/Orpita-Community/the-last-lantern)
 
@@ -133,84 +135,10 @@ All errors return status `400` with a plain-text body. Rate-limited requests ret
 
 ## 🛠️ For Developers
 
-### Project Structure
-
-| File | Purpose |
-|------|---------|
-| `src/worker.js` | Reads parameters and their aliases, embeds the image, and calls `generateCard()` |
-| `src/card/index.js` | Validates input, resolves widget data, and assembles the final SVG |
-| `src/card/layout.js` | Sizes, positions, and validators for `size`, `imagewidth`, and `corner` |
-| `src/card/colors.js` | Parses `colour` into one or two colors |
-| `src/card/content.js` | Title and description rendering, truncation, and wrapping |
-| `src/card/image.js` | Merge modes: `cut`, `line`, `smooth` |
-| `src/card/image-fetcher.js` | Downloads the cover image and embeds it as base64 |
-| `src/card/parser.js` | Parses `type:value` widget strings |
-| `src/card/widgets.js` | Measures and renders the five widget types |
-| `src/card/github.js` | GitHub API calls with a 1-hour cache |
-
-### How a Card Is Built
-
-1. **Route and parse.** `worker.js` reads each parameter, using its alias if the full name is missing.
-2. **Embed the image.** If `img` is a remote URL, it is downloaded and converted to a `data:` URI. If that fails, the original URL is used.
-3. **Validate.** `generateCard()` checks every option. The first error stops the request.
-4. **Resolve widgets.** The three widget values are parsed and their data is fetched in parallel. `stars` and `lan` use the repo stats, and `version` uses the latest release.
-5. **Lay out.** `computeLayout()` gives the card its width, the title and description positions, and the widget baselines.
-6. **Compose.** `composeSvg()` draws, in order: gradient background, image, title, `topright` widget, title line, description, `bottomleft`, and `bottomright`. Everything is clipped to a rounded rectangle.
-
-The title is shortened when a `topright` widget is present, so it does not overlap the widget.
-
-### Caching
-
-| What | Where | How long |
-|------|-------|----------|
-| Repo stats and release tag | `caches.default` | 1 hour |
-| Final card SVG | HTTP header | 60 seconds |
-| Cover image | Not cached | Downloaded on every request |
-
-### Adding a Widget Type
-
-1. Add the name to `KNOWN_TYPES` in `parser.js`, and write a parse function for its value.
-2. If it needs live data, add a branch in `resolveWidgetData()` in `index.js`, and a fetch function in `github.js`.
-3. Add `measure` and `render` branches in `widgets.js`.
+Architecture, request lifecycle, caching, and how to add a widget type are documented in **[docs/DEVELOPMENT.md → Card Architecture](./DEVELOPMENT.md#card-architecture)**.
 
 ---
 
-## ⚠️ Known Limitations
+## ❓ Questions
 
-- **Text width is estimated** by character count, about 0.55 em per character. Wide letters can overflow, and narrow ones leave gaps.
-- **Card height is fixed** at 250 px.
-- **Cover images are limited to 200 KB**, and only PNG, JPEG, WebP, and GIF are embedded. SVG and other formats are linked directly, which may not render.
-- **GitHub data uses unauthenticated requests**, so the Worker's shared GitHub rate limit applies. When it is hit, live widgets fall back to placeholders.
-- **Widget values cannot contain `:`**, so a badge like `Note: draft` is rejected.
-
----
-
-## ❓ FAQ
-
-### My cover image does not show. Why?
-
-Check that the URL opens in a browser and points to a PNG, JPEG, WebP, or GIF under 200 KB. If the image is too large or in another format, it is linked directly, and GitHub may not display it.
-
-### Why does a widget show `★ ?` or `v?`?
-
-GitHub did not return data for that repo. The usual causes are a typo in `owner/repo`, a private repo, or the shared GitHub rate limit being reached. The data is retried after the 1-hour cache expires.
-
-### Why are some of my badges missing?
-
-There was not enough room. Badges are added left to right until the space runs out, so shorten the labels or remove some.
-
-### How do I show the title line?
-
-Add `tl=true`. Other values are ignored.
-
-### Why does my card take a minute to update?
-
-The card is cached for 60 seconds, and live GitHub data for 1 hour. Changes to the star count or release can take up to an hour to appear.
-
-### Can I use private repos in widgets?
-
-No. Widget data comes from the public GitHub API without authentication, so private repos show placeholders.
-
-### Can I change the height?
-
-No. Cards are always 250 px tall. Use `size` and `imagewidth` to change the width.
+For troubleshooting icons and cards, see the [FAQ](./FAQ.md).

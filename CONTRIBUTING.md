@@ -4,6 +4,8 @@ Thanks for your interest in improving Charmly. This document covers the practica
 
 Charmly is a small project, and contributions are reviewed manually. Keeping PRs focused and well-described makes that process faster.
 
+For architecture, request lifecycle, build pipeline, and internal limitations, see **[docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md)**.
+
 ---
 
 ## Table of Contents
@@ -12,7 +14,6 @@ Charmly is a small project, and contributions are reviewed manually. Keeping PRs
 - [Project Structure](#project-structure)
 - [Adding Icons](#adding-icons)
 - [Code Changes](#code-changes)
-- [Local Development](#local-development)
 - [Testing](#testing)
 - [Style and Conventions](#style-and-conventions)
 - [Legal](#legal)
@@ -27,11 +28,13 @@ Charmly is a small project, and contributions are reviewed manually. Keeping PRs
 - **Suggest an icon:** open an issue using the [icon request template](./.github/ISSUE_TEMPLATE/icon_request.md)
 - **Submit a pull request:** for icon additions, bug fixes, or documentation improvements
 
-For questions that are not bugs or feature requests, use [GitHub Discussions](https://github.com/amr-elmahdy/Charmly/discussions).
+For questions that are not bugs or feature requests, use [GitHub Discussions](https://github.com/amr-elmahdy/charmly/discussions).
 
 ---
 
 ## Project Structure
+
+This is the canonical repository tree. It is referenced from `README.md`.
 
 ```
 
@@ -40,12 +43,13 @@ charmly/
 │   ├── imgs/                # Banner and screenshots
 │   ├── ISSUE_TEMPLATE/      # Issue templates
 │   └── workflows/           # CI/CD pipelines
-├── docs/                    # Documentation
-│   ├── ICONS.md             # Icons guide
+├── docs/
+│   ├── ICONS.md             # Icons user guide
 │   ├── ICONS-LIST.md        # Full icon catalog
-│   ├── CARDS.md             # Cards guide
-│   └── FAQ.md               # Common questions
-├── icons/                   # SVG icon files
+│   ├── CARDS.md             # Cards user guide
+│   ├── FAQ.md               # Common questions
+│   └── DEVELOPMENT.md       # Internal architecture and build pipeline
+├── icons/                   # SVG icon files (one per icon)
 ├── src/
 │   ├── card/                # Card rendering modules
 │   ├── icons.js             # Icons endpoint
@@ -57,6 +61,8 @@ charmly/
 
 ```
 
+For what each file does and how requests flow through them, see [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md).
+
 ---
 
 ## Adding Icons
@@ -66,46 +72,42 @@ Icons are stored as individual SVG files in `icons/`.
 ### Steps
 
 1. Add your SVG file to `icons/` with a lowercase name and `.svg` extension (e.g., `astro.svg`).
-2. Ensure the SVG has a valid `viewBox`.
-3. Prefer official brand assets or a well-maintained icon library when
-   available. theSVG, Devicon, and Simple Icons are common sources, but
-   any source with a compatible license works.
-4. Add the icon to `icons.txt` under the appropriate category, if applicable.
+2. Ensure the SVG meets the requirements below.
+3. Prefer official brand assets or a well-maintained icon library when available. Sources include theSVG, Simple Icons, svgl, lobe-icons, and Devicon. Any source with a compatible license works.
+4. Run `npm run build` locally to confirm the icon is parsed.
 5. Commit and open a pull request.
 
 ### SVG requirements
 
-- Valid `viewBox` attribute on the root `<svg>` element.
+Summary:
+
+- `viewBox` is preferred. If missing, `width` + `height` are accepted. If both are missing, `0 0 24 24` is used.
 - No external references (`<image href="https://...">`, remote CSS, web fonts).
-- No `<script>` tags, event handlers (`onload`, `onclick`), or `<foreignObject>`.
+- No `<script>`, event handlers (`onload`, `onclick`), or `<foreignObject>`.
 - No embedded base64 data longer than a few KB.
 - Clean paths with no unnecessary groups or transforms.
 
+The full list and how icons are processed at build time are in [docs/DEVELOPMENT.md → Icon SVG requirements](./docs/DEVELOPMENT.md#icon-svg-requirements).
+
 ### Testing an icon
 
-After adding the icon, verify it renders correctly:
+Icons are baked into `dist/icons.json` at build time, so a **new icon does not exist on the live domain until it is deployed**. Test locally instead.
+
+Start the local server:
 
 ```
 
-https://charmly.read-me.workers.dev/icons?i=<icon-name>&perline=1
+npm install
+npm run build
+npx wrangler dev
 
 ```
 
-Also test it combined with other icons:
+Then test against `localhost:8787`:
 
-```
-
-https://charmly.read-me.workers.dev/icons?i=<icon-name>,react,vue&perline=3
-
-```
-
-And with no background:
-
-```
-
-https://charmly.read-me.workers.dev/icons?i=<icon-name>&bg=false
-
-```
+- Single icon: `http://localhost:8787/icons?i=<icon-name>&perline=1`
+- With others: `http://localhost:8787/icons?i=<icon-name>,react,vue&perline=3`
+- Transparent background: `http://localhost:8787/icons?i=<icon-name>&bg=false`
 
 If the icon fails to render, check for `xlink:href` references without a declared `xmlns:xlink` namespace.
 
@@ -143,7 +145,7 @@ Test the icons endpoint:
 
 ```
 
-http://localhost:8787/icons?i=js,html
+http://localhost:8787/icons?i=javascript,html
 
 ```
 
@@ -157,7 +159,7 @@ http://localhost:8787/card?title=Test
 
 ### Deploying
 
-Deployment happens automatically from the `main` branch via GitHub Actions. Do not deploy manually.
+Deployment happens automatically from the `main` branch via GitHub Actions. Do not deploy manually. Merging a PR does not create a release; releases are cut separately and recorded in [CHANGELOG.md](./CHANGELOG.md).
 
 ---
 
@@ -167,14 +169,14 @@ Deployment happens automatically from the `main` branch via GitHub Actions. Do n
 
 Before opening a PR, confirm:
 
-- The icon or code change works in a browser.
+- The icon or code change works in a browser against `localhost:8787`.
 - The response has the correct `Content-Type` (`image/svg+xml`).
 - No `500` errors appear in `wrangler dev`.
 - The change works when combined with other icons or cards.
 
 ### Automated checks
 
-GitHub Actions runs on every PR. It does not currently run a full test suite, but it checks that the build succeeds.
+GitHub Actions runs on every PR. It does not currently run a full test suite, but it verifies that the build succeeds.
 
 If you add logic that can be tested, include a test or a reproducible URL that a reviewer can check.
 
@@ -244,6 +246,7 @@ Check the icon source license before submitting:
 
 - **CC0** and **MIT** — accepted.
 - **Apache-2.0** and **CC BY** — accepted with attribution.
+- **CC BY-SA** — accepted with attribution.
 - **CC BY-NC** or **proprietary** — not accepted.
 
 If an icon is a trademark of a company and you are not affiliated with that company, use it only for identification purposes, not to imply endorsement.
@@ -258,12 +261,10 @@ See [NOTICE.md](./NOTICE.md) for full attribution and trademark details.
 
 ## Review Process
 
-1. A maintainer reviews the PR within a few days.
+1. A maintainer reviews the PR as soon as possible. This is a small project maintained in spare time, so there is no strict SLA.
 2. Feedback may include style changes, testing requests, or a request to split the PR.
 3. Once approved, the PR is merged into `main`.
 4. A release is prepared when enough changes accumulate.
-
-There is no strict SLA for reviews. This is a small project maintained in spare time.
 
 ---
 

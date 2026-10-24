@@ -9,7 +9,7 @@ assignees: ''
 <!--
 Before submitting, please check:
 
-1. Search existing icons first: https://github.com/amr-elmahdy/Charmly/blob/main/ICONS-LIST.md
+1. Search existing icons first: https://github.com/amr-elmahdy/charmly/blob/main/docs/ICONS-LIST.md
 2. Confirm the icon isn't already in the library under a different name.
 3. Icons can come from any source, as long as the license allows
 redistribution. theSVG, Devicon, and Simple Icons are commonly used

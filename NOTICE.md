@@ -6,8 +6,6 @@ Charmly includes icons from the sources listed below. Each icon remains the prop
 
 - **[theSVG](https://thesvg.org)** — MIT (aggregator)
 - **[Simple Icons](https://simpleicons.org)** — CC0-1.0
-- **[svgl](https://svgl.app)** — MIT
-- **[lobe-icons](https://lobehub.com/icons)** — MIT
 - **[Devicon](https://devicon.dev)** — MIT
 
 Icons may originate from any of these sources. The exact source of each icon is recorded in its SVG file as an inline comment.
@@ -22,7 +20,7 @@ Charmly is not affiliated with, endorsed by, or sponsored by any of the brands w
 
 If you are a brand owner and would like an icon removed or updated, open an issue:
 
-https://github.com/amr-elmahdy/Charmly/issues/new
+https://github.com/amr-elmahdy/charmly/issues/new
 
 Requests are handled promptly.
 
