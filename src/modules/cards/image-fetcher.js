@@ -36,7 +36,7 @@ export async function fetchImageAsDataUri(imageUrl) {
   try {
     res = await fetch(imageUrl, {
       headers: {
-        'User-Agent': 'Charmly/1.0 (+https://github.com/amr-elmahdy/charmly)',
+        'User-Agent': 'Charmly/1.0 (+https://github.com/amrelmahdy001/Charmly)',
         Accept: 'image/*',
       },
     });
