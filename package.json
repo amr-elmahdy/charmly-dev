@@ -3,7 +3,7 @@
   "version": "1.2.0",
   "scripts": {
     "build": "node scripts/build-icons.js",
-    "preview": "wrangler versions upload --preview-alias staging",
+    "preview": "npm run build && wrangler versions upload --preview-alias staging",
     "dev": "wrangler dev --live-reload"
   },
   "description": "<div align=\"center\">",
