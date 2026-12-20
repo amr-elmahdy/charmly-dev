@@ -19,10 +19,7 @@ const ALLOWED_TYPES = [
 // Public API
 // ============================================================
 
-// Fetch remote image as data URI.
-// Enforces MAX_IMAGE_BYTES while streaming the response body,
-// and aborts stalled/slow requests after FETCH_TIMEOUT_MS.
-export async function fetchImageAsDataUri(imageUrl) {
+export async function fetchImageAsDataUri(imageUrl, { timeoutMs = FETCH_TIMEOUT_MS } = {}) {
   // ---- Validate URL ----
   let parsed;
   try {
@@ -36,7 +33,7 @@ export async function fetchImageAsDataUri(imageUrl) {
 
   // ---- Timeout via AbortController ----
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     // ---- Fetch (headers only at this point) ----
@@ -87,7 +84,6 @@ export async function fetchImageAsDataUri(imageUrl) {
         chunks.push(value);
       }
     } catch {
-      // Stream read error / abort
       try {
         await reader.cancel();
       } catch {
