@@ -90,7 +90,7 @@ Release state and genre tags.
 ### For Encyclopedias & Knowledge Bases
 
 Version, status, and topic badges.
- 
+
 [![Jurdian Cipher Wiki](https://charmly.read-me.workers.dev/card?title=Jurdian+Cipher+Wiki&desc=A+large+encyclopedia+of+ciphers+%E2%80%94+classical%2C+modern%2C+and+experimental+%E2%80%94+with+study%2C+analysis%2C+and+usage+for+each+entry.+Written+in+Markdown+for+Obsidian.+Currently+in+active+development.&img=https://raw.githubusercontent.com/amr-elmahdy/amr-elmahdy/refs/heads/main/assets/jurdian-500.jpg&c=303030,000000&tc=C0A038&dc=786848&tl=true&im=smooth&co=smooth&tr=state:in-development&bl=badges:Ciphers,Cryptography,Wiki,Jurdian)](https://github.com/Jurdian-Project/jurdian-cipher-wiki)
 
 ### Highlights

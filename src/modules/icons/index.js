@@ -1,4 +1,3 @@
-// Public interface of the Icons module.
 export {
   buildSvg,
   DEFAULT_SIZE,

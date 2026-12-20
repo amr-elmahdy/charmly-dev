@@ -10,7 +10,7 @@ This document explains how to report a vulnerability, what counts as one, and wh
 
 Open a private security advisory:
 
-https://github.com/amr-elmahdy/Charmly/security/advisories/new
+https://github.com/amr-elmahdy/charmly/security/advisories/new
 
 Do not open a public issue for security problems.
 
